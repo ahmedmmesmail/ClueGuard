@@ -49,6 +49,7 @@ class PasswordRepository(
                     )
                     SecurityResult.Success(Unit)
                 }
+
                 is SecurityResult.Error -> result
             }
         } catch (e: CancellationException) {
@@ -82,12 +83,44 @@ class PasswordRepository(
                 result.data.fill(0)
                 SecurityResult.Success(text)
             }
+
             is SecurityResult.Error -> result
         }
     }
 
-    suspend fun findById(id: Int): PasswordEntity? {
-        return dao.findById(id)
+    suspend fun update(
+        id: Int,
+        platform: String,
+        username: String,
+        newPassword: String?
+    ): SecurityResult<Unit> {
+        var plainBytes: ByteArray? = null
+        return try {
+            val entity =
+                dao.findById(id) ?: return SecurityResult.Error(SecurityError.STORAGE_FAILED)
+            val newEntity = entity.copy(
+                platform = platform,
+                username = username,
+                encryptedPassword = (if (!newPassword.isNullOrBlank()) {
+                    plainBytes = newPassword.encodeToByteArray()
+                    when (val result = encryption.encrypt(plainBytes, PASSWORD_CONTEXT)) {
+                        is SecurityResult.Success -> result.data
+                        is SecurityResult.Error -> return result
+                    }
+                } else {
+                    entity.encryptedPassword
+                })
+            )
+            dao.update(newEntity)
+            SecurityResult.Success(Unit)
+
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            SecurityResult.Error(SecurityError.STORAGE_FAILED)
+        } finally {
+            plainBytes?.fill(0) // best-effort wipe of the plaintext copy
+        }
     }
 
     suspend fun delete(id: Int): SecurityResult<Unit> = try {
@@ -98,4 +131,30 @@ class PasswordRepository(
     } catch (_: Exception) {
         SecurityResult.Error(SecurityError.STORAGE_FAILED)
     }
+
+    suspend fun resetVault(): SecurityResult<Unit> = try {
+        dao.deleteAll()
+        encryption.deleteKey()
+        SecurityResult.Success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        SecurityResult.Error(SecurityError.STORAGE_FAILED)
+    }
+
+    suspend fun getSummary(id: Int): PasswordSummary? {
+        val entity = dao.findById(id) ?: return null
+        return try {
+            PasswordSummary(
+                id = entity.id,
+                platform = entity.platform,
+                username = entity.username,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
 }

@@ -29,4 +29,6 @@ interface EncryptionManager {
         encryptedData: ByteArray,
         associatedData: ByteArray = ByteArray(0)
     ): SecurityResult<ByteArray>
+
+    suspend fun deleteKey(): SecurityResult<Unit>
 }

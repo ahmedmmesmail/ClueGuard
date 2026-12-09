@@ -41,6 +41,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,11 +56,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import clueguard.shared.generated.resources.*
+import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
 import com.codenytra.amme.clueguard.features.locale.LocaleViewModel
 import com.codenytra.amme.clueguard.getPlatform
 import com.codenytra.amme.clueguard.rememberShareHandler
 import com.codenytra.amme.clueguard.ui.components.FeedbackSheet
 import com.codenytra.amme.clueguard.ui.components.LanguagePickerSheet
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private data class SettingsOption(
@@ -83,6 +87,10 @@ fun SettingsScreen(
     val share = rememberShareHandler()
     val shareMessage = stringResource(Res.string.share_app_message)
     val shareTitle = stringResource(Res.string.share_app_title)
+
+    val repository = LocalPasswordRepository.current
+    val scope = rememberCoroutineScope()
+
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -207,7 +215,11 @@ fun SettingsScreen(
                         icon = Icons.Rounded.DeleteForever
                     ),
                     isLast = true,
-                    onClick = { /* TODO: Show a confirmation dialog. */ }
+                    onClick = {
+                        scope.launch {
+                            repository.resetVault()
+                        }
+                    }
                 )
             }
 

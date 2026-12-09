@@ -91,6 +91,12 @@ internal class IosEncryptionManager(
         }
     }
 
+    override suspend fun deleteKey(): SecurityResult<Unit> = withContext(Dispatchers.Default) {
+        keyMutex.withLock {
+            keyManager.deleteKey()
+        }
+    }
+
     private fun encryptBlocking(
         privateKey: SecKeyRef,
         plaintext: ByteArray,

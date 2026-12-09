@@ -62,6 +62,7 @@ import com.codenytra.amme.clueguard.data.repository.PasswordRepository
 import com.codenytra.amme.clueguard.data.repository.PasswordSummary
 import com.codenytra.amme.clueguard.security.SecurityResult
 import com.codenytra.amme.clueguard.security.createEncryptionManager
+import com.codenytra.amme.clueguard.ui.components.AddPasswordSheet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -70,7 +71,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun HomeScreen(
     onSettingsClick: () -> Unit,
-    onIconClick: () -> Unit
+    onIconClick: () -> Unit,
+    onPasswordClick: (Int) -> Unit
 ) {
 
     val repository = LocalPasswordRepository.current
@@ -82,6 +84,10 @@ fun HomeScreen(
 
     var showAddDialog by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
+
+    var isSaving by remember {
+        mutableStateOf(false)
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -185,7 +191,8 @@ fun HomeScreen(
                     items(items = passwords, key = { it.id }) { item ->
                         PasswordCard(
                             item = item,
-                            onReveal = { repository.reveal(item.id) }
+                            onReveal = { repository.reveal(item.id) },
+                            onCardClick = { onPasswordClick(item.id) }
                         )
                     }
                 }
@@ -194,12 +201,13 @@ fun HomeScreen(
     }
 
     if (showAddDialog) {
-        AddPasswordDialog(
-            errorMessage = saveError,
+        AddPasswordSheet(
+            error = saveError,
             onDismiss = {
                 showAddDialog = false
                 saveError = null
             },
+            isSaving = isSaving,
             onSave = { username, platform, password ->
                 scope.launch {
                     when (repository.add(platform, username.trim(), password)) {
@@ -207,6 +215,7 @@ fun HomeScreen(
                             saveError = null
                             showAddDialog = false
                         }
+
                         is SecurityResult.Error -> {
                             saveError = "Couldn't save the password securely. Please try again."
                         }
@@ -254,7 +263,8 @@ private fun EmptyState() {
 @Composable
 private fun PasswordCard(
     item: PasswordSummary,
-    onReveal: suspend () -> SecurityResult<String>
+    onReveal: suspend () -> SecurityResult<String>,
+    onCardClick: () -> Unit = {}
 ) {
     // The decrypted password lives here only while it is visible.
     var revealedPassword by remember { mutableStateOf<String?>(null) }
@@ -271,7 +281,9 @@ private fun PasswordCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .clickable(onClick = onCardClick)
+            .clip(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -338,6 +350,7 @@ private fun PasswordCard(
                                     revealError = false
                                     revealedPassword = result.data
                                 }
+
                                 is SecurityResult.Error -> revealError = true
                             }
                         }

@@ -10,6 +10,7 @@ import com.codenytra.amme.clueguard.data.database.LocalClueGuardDatabase
 import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
 import com.codenytra.amme.clueguard.data.repository.PasswordRepository
 import com.codenytra.amme.clueguard.navigation.AppNavigation
+import com.codenytra.amme.clueguard.security.SecureClipboard
 import com.codenytra.amme.clueguard.security.createEncryptionManager
 import com.codenytra.amme.clueguard.ui.theme.ClueGuardAppTheme
 import com.codenytra.amme.clueguard.ui.theme.ClueGuardDarkRed
@@ -21,7 +22,10 @@ val BrandGradient = Brush.linearGradient(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(database: ClueGuardDatabase) {
+fun App(
+    database: ClueGuardDatabase,
+    clipboard: SecureClipboard
+) {
 
     val repository = remember(database) {
         PasswordRepository(
@@ -36,7 +40,7 @@ fun App(database: ClueGuardDatabase) {
     ) {
 
         ClueGuardAppTheme {
-            AppNavigation()
+            AppNavigation(clipboard)
         }
     }
 }

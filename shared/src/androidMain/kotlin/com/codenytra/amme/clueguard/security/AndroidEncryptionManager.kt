@@ -49,6 +49,11 @@ class AndroidEncryptionManager(
         decryptBlocking(encryptedData, associatedData)
     }
 
+    override suspend fun deleteKey(): SecurityResult<Unit> = withContext(Dispatchers.IO) {
+        keyManager.deleteKey()
+    }
+
+
     private fun encryptBlocking(
         plaintext: ByteArray,
         associatedData: ByteArray

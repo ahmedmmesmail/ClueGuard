@@ -63,9 +63,11 @@ class AndroidKeyManager {
 
     /** Deleting the key makes ALL data encrypted with it unrecoverable. */
     @Synchronized
-    fun deleteKey() {
+    fun deleteKey(): SecurityResult<Unit> {
         if (keyStore.containsAlias(KEY_ALIAS)) {
             keyStore.deleteEntry(KEY_ALIAS)
+            return SecurityResult.Success(Unit)
         }
+        return SecurityResult.Error(SecurityError.KEY_NOT_FOUND)
     }
 }

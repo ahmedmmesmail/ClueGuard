@@ -22,7 +22,9 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.codenytra.amme.clueguard.features.AboutScreen
 import com.codenytra.amme.clueguard.features.HomeScreen
 import com.codenytra.amme.clueguard.features.OurAppsRoute
+import com.codenytra.amme.clueguard.features.password.PasswordScreen
 import com.codenytra.amme.clueguard.features.settings.SettingsScreen
+import com.codenytra.amme.clueguard.security.SecureClipboard
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -32,6 +34,9 @@ data object Home : NavKey
 
 @Serializable
 data object Settings : NavKey
+
+@Serializable
+data class PasswordDetails(val id: Int) : NavKey
 
 @Serializable
 data object OurApps : NavKey
@@ -46,6 +51,7 @@ private val navConfig = SavedStateConfiguration {
             subclass(Settings::class, Settings.serializer())
             subclass(OurApps::class, OurApps.serializer())
             subclass(About::class, About.serializer())
+            subclass(PasswordDetails::class, PasswordDetails.serializer())
         }
     }
 }
@@ -63,7 +69,7 @@ private fun scaleBackward(): ContentTransform =
                     scaleOut(tween(350, easing = FastOutSlowInEasing), targetScale = 0.85f))
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(clipboard: SecureClipboard) {
     val backStack = rememberNavBackStack(navConfig, Home)
 
 
@@ -84,7 +90,8 @@ fun AppNavigation() {
                 entry<Home> {
                     HomeScreen(
                         onSettingsClick = { backStack.add(Settings) },
-                        onIconClick = { backStack.add(About) }
+                        onIconClick = { backStack.add(About) },
+                        onPasswordClick = { backStack.add(PasswordDetails(it)) }
                     )
                 }
                 entry<Settings> {
@@ -99,6 +106,14 @@ fun AppNavigation() {
                 }
                 entry<About> {
                     AboutScreen(versionName = "1.0.0", onBack = { backStack.removeLastOrNull() })
+                }
+
+                entry<PasswordDetails> {
+                    PasswordScreen(
+                        id = it.id,
+                        onBack = { backStack.removeLastOrNull() },
+                        clipboard = clipboard
+                    )
                 }
             }
         )
