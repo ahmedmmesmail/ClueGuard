@@ -17,7 +17,6 @@ import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.URLByAppendingPathComponent
 import platform.Foundation.numberWithBool
-import platform.Foundation.setResourceValue
 
 private const val DB_NAME = "clueguard_room.db"
 
