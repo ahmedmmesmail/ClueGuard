@@ -41,11 +41,41 @@
 
     <!-- Our Apps Screen -->
     <string name="settings_our_apps">Our Apps</string>
-    <string name="app_motmaan_name">Mutma\'in</string>
+    <string name="app_motmaan_name">Mutma'in</string>
     <string name="app_motmaan_desc">Your daily companion for worship: prayer times and Adhan, Adhkar, the Holy Quran, and a digital prayer beads counter.</string>
     <string name="app_cinemeteor_name">CineMeteor</string>
     <string name="app_cinemeteor_desc">Discover trending, popular, and top-rated movies with beautiful visuals and smart search.</string>
     <string name="app_detauro_name">DeTauro</string>
     <string name="app_detauro_desc">Stay focused and control your screen time by blocking apps and sites, with full respect for your privacy.</string>
+
+
+    <string name="appearance_black_theme">Black theme</string>
+    <string name="appearance_black_theme_desc">Pure black background in dark mode</string>
+    <string name="appearance_color_custom">Custom</string>
+    <string name="appearance_color_default">Default</string>
+    <string name="appearance_color_dynamic">Dynamic</string>
+    <string name="appearance_color_scheme">Color scheme</string>
+    <string name="appearance_dynamic_color">Dynamic color</string>
+    <string name="appearance_dynamic_color_desc">Use colors from your wallpaper</string>
+    <string name="appearance_settings_label">Settings</string>
+    <string name="appearance_theme_dark">Dark</string>
+    <string name="appearance_theme_label">Theme</string>
+    <string name="appearance_theme_light">Light</string>
+    <string name="appearance_theme_system">System</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_chartreuse">Chartreuse</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_green">Green</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_red">Red</string>
+    <string name="color_soft_red">Soft red</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_yellow">Yellow</string>
 
 </resources>

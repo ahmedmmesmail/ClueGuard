@@ -9,6 +9,9 @@ import com.codenytra.amme.clueguard.data.database.ClueGuardDatabase
 import com.codenytra.amme.clueguard.data.database.LocalClueGuardDatabase
 import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
 import com.codenytra.amme.clueguard.data.repository.PasswordRepository
+import com.codenytra.amme.clueguard.features.appearance.AppearanceState
+import com.codenytra.amme.clueguard.features.appearance.AppearanceTheme
+import com.codenytra.amme.clueguard.features.appearance.LocalAppearance
 import com.codenytra.amme.clueguard.navigation.AppNavigation
 import com.codenytra.amme.clueguard.security.SecureClipboard
 import com.codenytra.amme.clueguard.security.createEncryptionManager
@@ -27,6 +30,8 @@ fun App(
     clipboard: SecureClipboard
 ) {
 
+    val appearance = remember { AppearanceState() }
+
     val repository = remember(database) {
         PasswordRepository(
             dao = database.passwordDao,
@@ -36,10 +41,10 @@ fun App(
 
     CompositionLocalProvider(
         LocalClueGuardDatabase provides database,
-        LocalPasswordRepository provides repository
+        LocalPasswordRepository provides repository,
+        LocalAppearance provides appearance
     ) {
-
-        ClueGuardAppTheme {
+        AppearanceTheme {
             AppNavigation(clipboard)
         }
     }

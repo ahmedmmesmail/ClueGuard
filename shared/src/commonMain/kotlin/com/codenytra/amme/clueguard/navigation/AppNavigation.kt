@@ -22,6 +22,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.codenytra.amme.clueguard.features.AboutScreen
 import com.codenytra.amme.clueguard.features.HomeScreen
 import com.codenytra.amme.clueguard.features.OurAppsRoute
+import com.codenytra.amme.clueguard.features.appearance.AppearanceRoute
 import com.codenytra.amme.clueguard.features.password.PasswordScreen
 import com.codenytra.amme.clueguard.features.settings.SettingsScreen
 import com.codenytra.amme.clueguard.security.SecureClipboard
@@ -34,6 +35,8 @@ data object Home : NavKey
 
 @Serializable
 data object Settings : NavKey
+@Serializable
+data object Appearance : NavKey
 
 @Serializable
 data class PasswordDetails(val id: Int) : NavKey
@@ -52,6 +55,7 @@ private val navConfig = SavedStateConfiguration {
             subclass(OurApps::class, OurApps.serializer())
             subclass(About::class, About.serializer())
             subclass(PasswordDetails::class, PasswordDetails.serializer())
+            subclass(Appearance::class, Appearance.serializer())
         }
     }
 }
@@ -71,7 +75,6 @@ private fun scaleBackward(): ContentTransform =
 @Composable
 fun AppNavigation(clipboard: SecureClipboard) {
     val backStack = rememberNavBackStack(navConfig, Home)
-
 
     Box(
         modifier = Modifier
@@ -98,7 +101,8 @@ fun AppNavigation(clipboard: SecureClipboard) {
                     SettingsScreen(
                         onBack = { backStack.removeLastOrNull() },
                         onAboutClick = { backStack.add(About) },
-                        onOurAppsClick = { backStack.add(OurApps) }
+                        onOurAppsClick = { backStack.add(OurApps) },
+                        onAppearanceClick = { backStack.add(Appearance) }
                     )
                 }
                 entry<OurApps> {
@@ -106,6 +110,11 @@ fun AppNavigation(clipboard: SecureClipboard) {
                 }
                 entry<About> {
                     AboutScreen(versionName = "1.0.0", onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Appearance> {
+                    AppearanceRoute(
+                        onNavigateBack = { backStack.removeLastOrNull() }
+                    )
                 }
 
                 entry<PasswordDetails> {

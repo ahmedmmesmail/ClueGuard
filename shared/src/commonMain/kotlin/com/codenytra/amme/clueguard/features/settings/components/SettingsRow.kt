@@ -46,7 +46,7 @@ fun SettingsRow(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
+//            .clip(shape)
             .clickable(enabled = item.trailing != SettingsTrailing.SWITCH, onClick = item.onClick)
     ) {
         Row(
