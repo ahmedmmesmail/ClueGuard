@@ -1,4 +1,4 @@
-package com.codenytra.amme.clueguard.utiles
+package com.codenytra.amme.clueguard.utils
 
 import kotlin.random.Random
 

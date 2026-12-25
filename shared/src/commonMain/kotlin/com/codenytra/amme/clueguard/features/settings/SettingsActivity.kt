@@ -55,14 +55,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import clueguard.shared.generated.resources.*
+import clueguard.shared.generated.resources.Res
+import clueguard.shared.generated.resources.share_app_message
+import clueguard.shared.generated.resources.share_app_title
 import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
 import com.codenytra.amme.clueguard.features.locale.LocaleViewModel
 import com.codenytra.amme.clueguard.getPlatform
 import com.codenytra.amme.clueguard.rememberShareHandler
 import com.codenytra.amme.clueguard.ui.components.FeedbackSheet
 import com.codenytra.amme.clueguard.ui.components.LanguagePickerSheet
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,6 +83,8 @@ fun SettingsScreen(
     var biometricLockEnabled by rememberSaveable { mutableStateOf(false) }
     var showFeedbackSheet by rememberSaveable { mutableStateOf(false) }
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
+    var showBackupDialog by rememberSaveable { mutableStateOf(false) }
+
     val localeVm: LocaleViewModel = viewModel()
 
     val share = rememberShareHandler()
@@ -131,6 +134,10 @@ fun SettingsScreen(
         if (showFeedbackSheet) {
             FeedbackSheet(onDismiss = { showFeedbackSheet = false })
         }
+            BackupFlow(
+                showDialog = showBackupDialog,
+                onCloseDialog = { showBackupDialog = false }
+            )
 
         LazyColumn(
             modifier = Modifier
@@ -192,7 +199,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Backup
                     ),
                     isFirst = true,
-                    onClick = { /* TODO: Implement secure vault backup. */ }
+                    onClick = { showBackupDialog = true }
                 )
             }
 

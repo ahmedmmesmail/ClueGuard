@@ -1,6 +1,7 @@
 package com.codenytra.amme.clueguard.data.repository
 
 import com.codenytra.amme.clueguard.data.database.PasswordDao
+import com.codenytra.amme.clueguard.data.model.BackupEntry
 import com.codenytra.amme.clueguard.data.model.PasswordEntity
 import com.codenytra.amme.clueguard.security.EncryptionManager
 import com.codenytra.amme.clueguard.security.SecurityError
@@ -66,6 +67,9 @@ class PasswordRepository(
         dao.getAllAsFlow().map { list ->
             list.map { PasswordSummary(it.id, it.platform, it.username) }
         }
+
+    suspend fun getAll(): List<PasswordEntity> =
+        dao.getAll()
 
     /** Decrypts ONE password, only when the user taps "show" / "copy". */
     suspend fun reveal(id: Int): SecurityResult<String> {
@@ -155,6 +159,37 @@ class PasswordRepository(
         } catch (_: Exception) {
             null
         }
+    }
+
+    suspend fun replaceAll(backupEntry: List<BackupEntry>): SecurityResult<Unit> {
+        try {
+            val passwords = backupEntry.map {
+                val plaintext = it.password.encodeToByteArray()
+                val bytes = try {
+                    encryption.encrypt(
+                        plaintext,
+                        PASSWORD_CONTEXT
+                    )
+                } finally {
+                    plaintext.fill(0)
+                }
+                PasswordEntity(
+                    platform = it.platform,
+                    username = it.username,
+                    encryptedPassword = when (bytes) {
+                        is SecurityResult.Success -> bytes.data
+                        is SecurityResult.Error -> return bytes
+                    }
+                )
+            }
+            dao.replaceAll(passwords)
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Exception) {
+            return SecurityResult.Error(SecurityError.STORAGE_FAILED)
+        }
+
+        return SecurityResult.Success(Unit)
     }
 
 }

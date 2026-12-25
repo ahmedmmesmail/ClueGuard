@@ -36,7 +36,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.clueguard.features.password.PasswordAnalyzer
 import com.codenytra.amme.clueguard.features.password.PasswordStrengthIndicator
-import com.codenytra.amme.clueguard.utiles.passwordGenerator
+import com.codenytra.amme.clueguard.utils.passwordGenerator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
