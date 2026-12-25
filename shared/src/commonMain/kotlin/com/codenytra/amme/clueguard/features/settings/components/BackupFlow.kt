@@ -1,4 +1,4 @@
-package com.codenytra.amme.clueguard.features.settings
+package com.codenytra.amme.clueguard.features.settings.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -142,7 +142,7 @@ private fun BackupPasswordDialog(
 }
 
 @Composable
-private fun PasswordField(
+internal fun PasswordField(
     value: String,
     label: String,
     enabled: Boolean,

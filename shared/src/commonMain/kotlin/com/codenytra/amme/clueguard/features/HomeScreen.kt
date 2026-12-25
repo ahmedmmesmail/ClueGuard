@@ -24,18 +24,14 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -49,19 +45,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import clueguard.shared.generated.resources.Res
 import clueguard.shared.generated.resources.icon
 import com.codenytra.amme.clueguard.BrandGradient
-import com.codenytra.amme.clueguard.data.database.LocalClueGuardDatabase
 import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
-import com.codenytra.amme.clueguard.data.repository.PasswordRepository
 import com.codenytra.amme.clueguard.data.repository.PasswordSummary
 import com.codenytra.amme.clueguard.security.SecurityResult
-import com.codenytra.amme.clueguard.security.createEncryptionManager
 import com.codenytra.amme.clueguard.ui.components.AddPasswordSheet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -275,7 +266,7 @@ private fun PasswordCard(
     // Auto-hide (and drop the plaintext) after 15 seconds.
     LaunchedEffect(revealedPassword) {
         if (revealedPassword != null) {
-            delay(15_000.milliseconds)
+            delay(6_000.milliseconds)
             revealedPassword = null
         }
     }
@@ -373,101 +364,4 @@ private fun PasswordCard(
             }
         }
     }
-}
-
-@Composable
-private fun AddPasswordDialog(
-    errorMessage: String?,
-    onDismiss: () -> Unit,
-    onSave: (username: String, platform: String, password: String) -> Unit
-) {
-    var username by remember { mutableStateOf("") }
-    var platform by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var isPasswordVisible by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Rounded.Key,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        title = {
-            Text(text = "Add password")
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                OutlinedTextField(
-                    value = platform,
-                    onValueChange = { platform = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Account or platform") },
-                    placeholder = { Text("e.g. GitHub") },
-                    singleLine = true
-                )
-
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("username") },
-                    placeholder = { Text("e.g. ahmedmmesmail") },
-                    singleLine = true
-                )
-
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Password") },
-                    singleLine = true,
-                    visualTransformation = if (isPasswordVisible) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = { isPasswordVisible = !isPasswordVisible }
-                        ) {
-                            Icon(
-                                imageVector = if (isPasswordVisible) {
-                                    Icons.Rounded.VisibilityOff
-                                } else {
-                                    Icons.Rounded.Visibility
-                                },
-                                contentDescription = "Toggle password visibility"
-                            )
-                        }
-                    }
-                )
-
-                if (errorMessage != null) {
-                    Text(
-                        text = errorMessage,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSave(username, platform.trim(), password) },
-                enabled = platform.isNotBlank() && password.isNotBlank()
-            ) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        }
-    )
 }

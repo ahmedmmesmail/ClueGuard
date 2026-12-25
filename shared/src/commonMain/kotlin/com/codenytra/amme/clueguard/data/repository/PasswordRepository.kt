@@ -138,8 +138,9 @@ class PasswordRepository(
 
     suspend fun resetVault(): SecurityResult<Unit> = try {
         dao.deleteAll()
-        encryption.deleteKey()
-        SecurityResult.Success(Unit)
+        val result = encryption.deleteKey()
+        if (result is SecurityResult.Error && result.cause != SecurityError.KEY_NOT_FOUND) result
+        else SecurityResult.Success(Unit)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

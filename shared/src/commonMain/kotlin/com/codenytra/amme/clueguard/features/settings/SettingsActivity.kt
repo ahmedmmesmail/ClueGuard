@@ -41,7 +41,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,13 +57,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import clueguard.shared.generated.resources.Res
 import clueguard.shared.generated.resources.share_app_message
 import clueguard.shared.generated.resources.share_app_title
-import com.codenytra.amme.clueguard.data.repository.LocalPasswordRepository
 import com.codenytra.amme.clueguard.features.locale.LocaleViewModel
+import com.codenytra.amme.clueguard.features.settings.components.BackupFlow
+import com.codenytra.amme.clueguard.features.settings.components.ResetFlow
+import com.codenytra.amme.clueguard.features.settings.components.RestoreFlow
 import com.codenytra.amme.clueguard.getPlatform
 import com.codenytra.amme.clueguard.rememberShareHandler
 import com.codenytra.amme.clueguard.ui.components.FeedbackSheet
 import com.codenytra.amme.clueguard.ui.components.LanguagePickerSheet
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private data class SettingsOption(
@@ -78,22 +78,23 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onAboutClick: () -> Unit,
     onOurAppsClick: () -> Unit,
+    onAppearanceClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var biometricLockEnabled by rememberSaveable { mutableStateOf(false) }
     var showFeedbackSheet by rememberSaveable { mutableStateOf(false) }
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
     var showBackupDialog by rememberSaveable { mutableStateOf(false) }
+    var restoreRequested by rememberSaveable { mutableStateOf(false) }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
+
+    val isAndroid = getPlatform().name.contains("Android", ignoreCase = true)
 
     val localeVm: LocaleViewModel = viewModel()
 
     val share = rememberShareHandler()
     val shareMessage = stringResource(Res.string.share_app_message)
     val shareTitle = stringResource(Res.string.share_app_title)
-
-    val repository = LocalPasswordRepository.current
-    val scope = rememberCoroutineScope()
-
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -134,10 +135,19 @@ fun SettingsScreen(
         if (showFeedbackSheet) {
             FeedbackSheet(onDismiss = { showFeedbackSheet = false })
         }
-            BackupFlow(
-                showDialog = showBackupDialog,
-                onCloseDialog = { showBackupDialog = false }
-            )
+        BackupFlow(
+            showDialog = showBackupDialog,
+            onCloseDialog = { showBackupDialog = false }
+        )
+
+        RestoreFlow(
+            requested = restoreRequested,
+            onRequestHandled = { restoreRequested = false }
+        )
+        ResetFlow(
+            showDialog = showResetDialog,
+            onCloseDialog = { showResetDialog = false }
+        )
 
         LazyColumn(
             modifier = Modifier
@@ -149,21 +159,6 @@ fun SettingsScreen(
             // ---------- General ----------
             item { SettingsSectionTitle("General") }
 
-            if (getPlatform().name.lowercase().contains("android")) {
-
-            }
-            item {
-                SettingsRow(
-                    option = SettingsOption(
-                        title = "Appearance",
-                        description = "Customize the app theme",
-                        icon = Icons.Rounded.Palette
-                    ),
-                    isFirst = true,
-                    onClick = { /* TODO: Open appearance settings. */ }
-                )
-            }
-
             item {
                 SettingsRow(
                     option = SettingsOption(
@@ -171,8 +166,21 @@ fun SettingsScreen(
                         description = "Choose your preferred language",
                         icon = Icons.Rounded.Language
                     ),
+                    isFirst = true,
                     onClick = { showLanguageSheet = true }
                 )
+            }
+            if (isAndroid) {
+                item {
+                    SettingsRow(
+                        option = SettingsOption(
+                            title = "Appearance",
+                            description = "Customize the app theme",
+                            icon = Icons.Rounded.Palette
+                        ),
+                        onClick = { onAppearanceClick() }
+                    )
+                }
             }
 
             item {
@@ -210,7 +218,7 @@ fun SettingsScreen(
                         description = "Restore a vault backup",
                         icon = Icons.Rounded.Restore
                     ),
-                    onClick = { /* TODO: Implement backup restoration. */ }
+                    onClick = { restoreRequested = true }
                 )
             }
 
@@ -223,9 +231,7 @@ fun SettingsScreen(
                     ),
                     isLast = true,
                     onClick = {
-                        scope.launch {
-                            repository.resetVault()
-                        }
+                        showResetDialog = true
                     }
                 )
             }
