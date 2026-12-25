@@ -1,5 +1,9 @@
 package com.codenytra.amme.clueguard.features.settings.components
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,12 +43,13 @@ fun RestoreFlow(
 
     var fileData by remember { mutableStateOf<ByteArray?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<StringResource?>(null) }
+    var message by remember { mutableStateOf<StringResource?>(null) }
+    var restoredCount by remember { mutableStateOf<Int?>(null) }
 
     val pickFile = rememberBackupPicker { data ->
         if (data == null) {
-            message = "Could not read this file."
+            message = Res.string.restore_file_error
         } else {
             error = null
             fileData = data
@@ -72,7 +77,7 @@ fun RestoreFlow(
                         when (val result = manager.restoreBackup(chars, data)) {
                             is SecurityResult.Success -> {
                                 fileData = null
-                                message = "Restored ${result.data} passwords."
+                                restoredCount = result.data
                             }
                             // Keep the dialog open so the user can try again.
                             is SecurityResult.Error -> error = restoreError(result.cause)
@@ -86,13 +91,24 @@ fun RestoreFlow(
         )
     }
 
-    message?.let { text ->
+    restoredCount?.let { count ->
+        AlertDialog(
+            onDismissRequest = { restoredCount = null },
+            title = { Text(stringResource(Res.string.restore_title)) },
+            text = { Text(pluralStringResource(Res.plurals.restored_passwords, count, count)) },
+            confirmButton = {
+                TextButton(onClick = { restoredCount = null }) { Text(stringResource(Res.string.ok)) }
+            }
+        )
+    }
+
+    message?.let { messageRes ->
         AlertDialog(
             onDismissRequest = { message = null },
-            title = { Text("Restore") },
-            text = { Text(text) },
+            title = { Text(stringResource(Res.string.restore_title)) },
+            text = { Text(stringResource(messageRes)) },
             confirmButton = {
-                TextButton(onClick = { message = null }) { Text("OK") }
+                TextButton(onClick = { message = null }) { Text(stringResource(Res.string.ok)) }
             }
         )
     }
@@ -101,7 +117,7 @@ fun RestoreFlow(
 @Composable
 private fun RestorePasswordDialog(
     busy: Boolean,
-    error: String?,
+    error: StringResource?,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
@@ -109,23 +125,22 @@ private fun RestorePasswordDialog(
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Restore backup") },
+        title = { Text(stringResource(Res.string.restore_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "All passwords currently saved in the app will be deleted " +
-                            "and replaced with the backup.",
+                    text = stringResource(Res.string.restore_warning),
                     color = MaterialTheme.colorScheme.error
                 )
-                PasswordField(password, "Backup password", !busy) { password = it }
-                if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
+                PasswordField(password, stringResource(Res.string.backup_password), !busy) { password = it }
+                if (error != null) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
                 if (busy) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text("Restoring your passwords, please wait...")
+                        Text(stringResource(Res.string.restore_working))
                     }
                 }
             }
@@ -134,18 +149,18 @@ private fun RestorePasswordDialog(
             TextButton(
                 enabled = password.isNotEmpty() && !busy,
                 onClick = { onConfirm(password) }
-            ) { Text("Replace and restore") }
+            ) { Text(stringResource(Res.string.restore_confirm)) }
         },
         dismissButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) { Text("Cancel") }
+            TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         }
     )
 }
 
-private fun restoreError(error: SecurityError): String = when (error) {
-    SecurityError.WRONG_PASSWORD_OR_CORRUPTED -> "Wrong password, or the file is damaged."
-    SecurityError.INVALID_CIPHERTEXT -> "This is not a valid ClueGuard backup."
-    SecurityError.UNSUPPORTED_VERSION -> "This backup was made by a different app version."
-    SecurityError.EMPTY_BACKUP -> "This backup has no passwords."
-    else -> "Restore failed. Your current passwords were not changed."
+private fun restoreError(error: SecurityError): StringResource = when (error) {
+    SecurityError.WRONG_PASSWORD_OR_CORRUPTED -> Res.string.restore_wrong_password
+    SecurityError.INVALID_CIPHERTEXT -> Res.string.restore_invalid
+    SecurityError.UNSUPPORTED_VERSION -> Res.string.restore_version
+    SecurityError.EMPTY_BACKUP -> Res.string.restore_empty
+    else -> Res.string.restore_failed
 }

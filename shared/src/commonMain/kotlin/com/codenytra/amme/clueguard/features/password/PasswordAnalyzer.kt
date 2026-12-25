@@ -1,10 +1,13 @@
 package com.codenytra.amme.clueguard.features.password
 
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 
 data class PasswordAnalysis(
     val score: Int,
-    val label: String,
-    val suggestions: List<String>
+    val label: StringResource,
+    val suggestions: List<StringResource>
 ) {
     val progress: Float
         get() = score / 4f
@@ -20,16 +23,16 @@ object PasswordAnalyzer {
         if (password.isEmpty()) {
             return PasswordAnalysis(
                 score = 0,
-                label = "No password",
+                label = Res.string.strength_none,
                 suggestions = listOf(
-                    "Enter a password to analyze its strength."
+                    Res.string.tip_enter
                 )
             )
         }
 
         var score = 0
 
-        val suggestions = mutableListOf<String>()
+        val suggestions = mutableListOf<StringResource>()
 
         val hasLowercase = password.any { it.isLowerCase() }
         val hasUppercase = password.any { it.isUpperCase() }
@@ -40,26 +43,26 @@ object PasswordAnalyzer {
         if (password.length >= 8) {
             score++
         } else {
-            suggestions.add("Use at least 8 characters.")
+            suggestions.add(Res.string.tip_length_8)
         }
 
         if (password.length >= 12) {
             score++
         } else {
-            suggestions.add("Try using 12 or more characters.")
+            suggestions.add(Res.string.tip_length_12)
         }
 
         // Character diversity
         if (hasLowercase && hasUppercase) {
             score++
         } else {
-            suggestions.add("Mix uppercase and lowercase letters.")
+            suggestions.add(Res.string.tip_mixed_case)
         }
 
         if (hasDigit && hasSymbol) {
             score++
         } else {
-            suggestions.add("Include numbers and special symbols.")
+            suggestions.add(Res.string.tip_digits_symbols)
         }
 
         // Avoid simple repeated patterns
@@ -69,19 +72,19 @@ object PasswordAnalyzer {
 
         if (hasRepeatedCharacters) {
             score = 0
-            suggestions.add("Avoid repeating the same character.")
+            suggestions.add(Res.string.tip_repeated)
         }
 
         val label = when (score) {
-            0 -> "Very Weak"
-            1 -> "Weak"
-            2 -> "Fair"
-            3 -> "Good"
-            else -> "Strong"
+            0 -> Res.string.strength_very_weak
+            1 -> Res.string.strength_weak
+            2 -> Res.string.strength_fair
+            3 -> Res.string.strength_good
+            else -> Res.string.strength_strong
         }
 
         if (suggestions.isEmpty()) {
-            suggestions.add("Your password meets all basic strength checks.")
+            suggestions.add(Res.string.tip_all_good)
         }
 
         return PasswordAnalysis(

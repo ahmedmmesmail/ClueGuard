@@ -1,5 +1,8 @@
 package com.codenytra.amme.clueguard.features.settings.components
 
+import org.jetbrains.compose.resources.StringResource
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,14 +54,10 @@ fun BackupFlow(
     val scope = rememberCoroutineScope()
 
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<StringResource?>(null) }
 
     val saveFile = rememberBackupSaver { success ->
-        message = if (success) {
-            "Backup saved. Do not change the .cg extension."
-        } else {
-            "Could not save the backup file."
-        }
+        message = if (success) Res.string.backup_saved else Res.string.backup_save_failed
     }
 
     if (showDialog) {
@@ -84,13 +83,13 @@ fun BackupFlow(
         )
     }
 
-    message?.let { text ->
+    message?.let { messageRes ->
         AlertDialog(
             onDismissRequest = { message = null },
-            title = { Text("Backup") },
-            text = { Text(text) },
+            title = { Text(stringResource(Res.string.backup_title)) },
+            text = { Text(stringResource(messageRes)) },
             confirmButton = {
-                TextButton(onClick = { message = null }) { Text("OK") }
+                TextButton(onClick = { message = null }) { Text(stringResource(Res.string.ok)) }
             }
         )
     }
@@ -111,20 +110,20 @@ private fun BackupPasswordDialog(
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Backup password") },
+        title = { Text(stringResource(Res.string.backup_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("If you forget this password, the backup can never be opened.")
-                PasswordField(password, "Password", !busy) { password = it }
-                PasswordField(confirmation, "Confirm password", !busy) { confirmation = it }
-                if (mismatch) Text("Passwords do not match")
+                Text(stringResource(Res.string.backup_warning))
+                PasswordField(password, stringResource(Res.string.password), !busy) { password = it }
+                PasswordField(confirmation, stringResource(Res.string.confirm_password), !busy) { confirmation = it }
+                if (mismatch) Text(stringResource(Res.string.passwords_mismatch))
                 if (busy) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text("Encrypting your passwords, please wait...")
+                        Text(stringResource(Res.string.backup_encrypting))
                     }
                 }
             }
@@ -133,10 +132,10 @@ private fun BackupPasswordDialog(
             TextButton(
                 enabled = valid && !busy,
                 onClick = { onConfirm(password) }
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) { Text("Cancel") }
+            TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         }
     )
 }
@@ -161,7 +160,7 @@ internal fun PasswordField(
             IconButton(onClick = { visible = !visible }, enabled = enabled) {
                 Icon(
                     imageVector = if (visible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                    contentDescription = if (visible) "Hide password" else "Show password"
+                    contentDescription = if (visible) stringResource(Res.string.hide_password) else stringResource(Res.string.show_password)
                 )
             }
         },
@@ -169,9 +168,9 @@ internal fun PasswordField(
     )
 }
 
-private fun errorMessage(error: SecurityError): String = when (error) {
-    SecurityError.EMPTY_BACKUP -> "There are no passwords to back up."
+private fun errorMessage(error: SecurityError): StringResource = when (error) {
+    SecurityError.EMPTY_BACKUP -> Res.string.backup_empty
     SecurityError.KEY_NOT_FOUND,
-    SecurityError.INVALID_KEY -> "The device key cannot open your saved passwords."
-    else -> "Backup failed. Please try again."
+    SecurityError.INVALID_KEY -> Res.string.backup_key_error
+    else -> Res.string.backup_failed
 }

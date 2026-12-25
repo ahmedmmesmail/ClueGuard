@@ -1,5 +1,8 @@
 package com.codenytra.amme.clueguard
 
+import com.codenytra.amme.clueguard.features.locale.LocaleHelper
+import com.codenytra.amme.clueguard.features.locale.LocalizedContent
+import com.codenytra.amme.clueguard.navigation.rememberAppBackStack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,6 +15,7 @@ import com.codenytra.amme.clueguard.data.repository.PasswordRepository
 import com.codenytra.amme.clueguard.features.appearance.AppearanceState
 import com.codenytra.amme.clueguard.features.appearance.AppearanceTheme
 import com.codenytra.amme.clueguard.features.appearance.LocalAppearance
+import com.codenytra.amme.clueguard.features.pinlock.AppLockGate
 import com.codenytra.amme.clueguard.navigation.AppNavigation
 import com.codenytra.amme.clueguard.security.SecureClipboard
 import com.codenytra.amme.clueguard.security.createEncryptionManager
@@ -31,6 +35,7 @@ fun App(
 ) {
 
     val appearance = remember { AppearanceState() }
+    remember { LocaleHelper.applySavedLocale(); true }
 
     val repository = remember(database) {
         PasswordRepository(
@@ -44,8 +49,15 @@ fun App(
         LocalPasswordRepository provides repository,
         LocalAppearance provides appearance
     ) {
-        AppearanceTheme {
-            AppNavigation(clipboard)
+        // Above LocalizedContent, so changing the language keeps the current screen.
+        val backStack = rememberAppBackStack()
+
+        LocalizedContent {
+            AppearanceTheme {
+                AppLockGate {
+                    AppNavigation(backStack, clipboard)
+                }
+            }
         }
     }
 }

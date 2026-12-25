@@ -61,6 +61,7 @@ fun FeedbackSheet(onDismiss: () -> Unit) {
     // في KMP مفيش context.getString — بنجيب النصوص جوّه الـ Composable
     val typeLabels = types.map { stringResource(it) }
     val appName = stringResource(Res.string.app_name)
+    val subjects = typeLabels.map { stringResource(Res.string.feedback_subject, it, appName) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -126,7 +127,7 @@ fun FeedbackSheet(onDismiss: () -> Unit) {
 
                     Button(
                         onClick = {
-                            val subject = "[${typeLabels[selectedType]}] $appName Feedback"
+                            val subject = subjects[selectedType]
                             // mailto مع subject/body مترمّزين — بديل Intent.ACTION_SENDTO
                             val uri = "mailto:$FEEDBACK_EMAIL" +
                                     "?subject=${subject.urlEncode()}&body=${message.urlEncode()}"

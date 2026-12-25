@@ -1,5 +1,9 @@
 package com.codenytra.amme.clueguard.features
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +79,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
 
     var showAddDialog by remember { mutableStateOf(false) }
-    var saveError by remember { mutableStateOf<String?>(null) }
+    var saveError by remember { mutableStateOf<StringResource?>(null) }
 
     var isSaving by remember {
         mutableStateOf(false)
@@ -110,12 +114,12 @@ fun HomeScreen(
 
                         Column {
                             Text(
-                                text = "ClueGuard",
+                                text = stringResource(Res.string.app_name),
                                 style = MaterialTheme.typography.titleLarge
                             )
 
                             Text(
-                                text = "Your password vault",
+                                text = stringResource(Res.string.home_subtitle),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -126,7 +130,7 @@ fun HomeScreen(
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Rounded.Settings,
-                            contentDescription = "Settings"
+                            contentDescription = stringResource(Res.string.settings_title)
                         )
                     }
                 },
@@ -143,7 +147,7 @@ fun HomeScreen(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = "Add password"
+                    contentDescription = stringResource(Res.string.home_add_password)
                 )
             }
         }
@@ -158,14 +162,14 @@ fun HomeScreen(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "Your passwords",
+                text = stringResource(Res.string.home_your_passwords),
                 style = MaterialTheme.typography.headlineMedium
             )
 
             Spacer(Modifier.height(6.dp))
 
             Text(
-                text = "${passwords.size} saved accounts",
+                text = pluralStringResource(Res.plurals.saved_accounts, passwords.size, passwords.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -194,7 +198,7 @@ fun HomeScreen(
 
     if (showAddDialog) {
         AddPasswordSheet(
-            error = saveError,
+            error = saveError?.let { stringResource(it) },
             onDismiss = {
                 showAddDialog = false
                 saveError = null
@@ -209,7 +213,7 @@ fun HomeScreen(
                         }
 
                         is SecurityResult.Error -> {
-                            saveError = "Couldn't save the password securely. Please try again."
+                            saveError = Res.string.home_save_failed
                         }
                     }
                 }
@@ -239,12 +243,12 @@ private fun EmptyState() {
             )
 
             Text(
-                text = "No passwords yet",
+                text = stringResource(Res.string.home_empty_title),
                 style = MaterialTheme.typography.titleMedium
             )
 
             Text(
-                text = "Tap + to add your first account.",
+                text = stringResource(Res.string.home_empty_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -320,7 +324,7 @@ private fun PasswordCard(
 
                 Text(
                     text = when {
-                        revealError -> "Couldn't decrypt this password"
+                        revealError -> stringResource(Res.string.decrypt_failed)
                         revealedPassword != null -> revealedPassword!!
                         else -> "••••••••••••"
                     },
@@ -356,9 +360,9 @@ private fun PasswordCard(
                         Icons.Rounded.Visibility
                     },
                     contentDescription = if (isPasswordVisible) {
-                        "Hide password"
+                        stringResource(Res.string.hide_password)
                     } else {
-                        "Show password"
+                        stringResource(Res.string.show_password)
                     },
                     tint = MaterialTheme.colorScheme.primary
                 )

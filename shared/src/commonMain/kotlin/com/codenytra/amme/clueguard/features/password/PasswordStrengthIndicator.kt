@@ -1,6 +1,8 @@
 package com.codenytra.amme.clueguard.features.password
 
 
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,12 +45,12 @@ fun PasswordStrengthIndicator(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Password strength",
+                text = stringResource(Res.string.strength_title),
                 style = MaterialTheme.typography.titleSmall
             )
 
             Text(
-                text = analysis.label,
+                text = stringResource(analysis.label),
                 style = MaterialTheme.typography.labelLarge,
                 color = strengthColor
             )
@@ -80,7 +82,7 @@ fun PasswordStrengthIndicator(
         if (analysis.suggestions.isNotEmpty()) {
 
             Text(
-                text = "Suggestions",
+                text = stringResource(Res.string.strength_suggestions),
                 style = MaterialTheme.typography.titleSmall
             )
 
@@ -97,7 +99,7 @@ fun PasswordStrengthIndicator(
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-                        text = suggestion,
+                        text = stringResource(suggestion),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

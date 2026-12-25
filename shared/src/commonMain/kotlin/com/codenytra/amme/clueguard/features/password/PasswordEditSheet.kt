@@ -1,6 +1,8 @@
 package com.codenytra.amme.clueguard.features.password
 
 
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +95,7 @@ fun PasswordEditSheet(
         ) {
 
             Text(
-                text = "Edit account",
+                text = stringResource(Res.string.edit_account),
                 style = MaterialTheme.typography.headlineSmall
             )
 
@@ -101,7 +103,7 @@ fun PasswordEditSheet(
                 value = platform,
                 onValueChange = { platform = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Account or platform") },
+                label = { Text(stringResource(Res.string.account_or_platform)) },
                 singleLine = true
             )
 
@@ -109,7 +111,7 @@ fun PasswordEditSheet(
                 value = username,
                 onValueChange = { username = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Username") },
+                label = { Text(stringResource(Res.string.username)) },
                 singleLine = true
             )
 
@@ -122,9 +124,9 @@ fun PasswordEditSheet(
                     value = newPassword,
                     onValueChange = { newPassword = it },
 //                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("New password") },
+                    label = { Text(stringResource(Res.string.new_password)) },
                     supportingText = {
-                        Text("Leave empty to keep the current password.")
+                        Text(stringResource(Res.string.new_password_hint))
                     },
                     singleLine = true,
                     visualTransformation = if (isPasswordVisible) {
@@ -145,7 +147,7 @@ fun PasswordEditSheet(
                                 } else {
                                     Icons.Rounded.Visibility
                                 },
-                                contentDescription = "Toggle password visibility"
+                                contentDescription = if (isPasswordVisible) stringResource(Res.string.hide_password) else stringResource(Res.string.show_password)
                             )
                         }
                     }
@@ -157,7 +159,7 @@ fun PasswordEditSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Autorenew,
-                        contentDescription = "Shuffle password"
+                        contentDescription = stringResource(Res.string.generate_password)
                     )
                 }
             }
@@ -191,7 +193,7 @@ fun PasswordEditSheet(
                 enabled = platform.isNotBlank() && !isSaving
             ) {
                 Text(
-                    text = if (isSaving) "Saving..." else "Save changes"
+                    text = if (isSaving) stringResource(Res.string.saving) else stringResource(Res.string.save_changes)
                 )
             }
 
@@ -200,7 +202,7 @@ fun PasswordEditSheet(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isSaving
             ) {
-                Text("Cancel")
+                Text(stringResource(Res.string.cancel))
             }
         }
     }

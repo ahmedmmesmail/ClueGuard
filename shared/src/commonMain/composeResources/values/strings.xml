@@ -1,19 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ============ General ============ -->
+    <!-- Not translated: brand, developer name, and each language in its own name. -->
     <string name="app_name">ClueGuard</string>
+    <string name="about_dev_name">ahmedmmesmail</string>
+    <string name="native_ar">العربية</string>
+    <string name="native_en">English</string>
+    <string name="native_es">Español</string>
+    <string name="native_fr">Français</string>
+    <string name="native_de">Deutsch</string>
+    <string name="native_it">Italiano</string>
+    <string name="native_ru">Русский</string>
+    <string name="native_pt">Português</string>
+    <string name="native_tr">Türkçe</string>
+    <string name="native_zh">中文 (简体)</string>
+    <string name="native_ja">日本語</string>
+    <string name="native_hi">हिन्दी</string>
     <string name="app_desc">ClueGuard is a simple password manager that helps you keep your account credentials organized in one place, stored locally on your device.</string>
     <string name="settings_version">Version</string>
     <string name="app_icon_desc">App icon</string>
     <string name="back">Back</string>
     <string name="auto">Auto</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving...</string>
+    <string name="delete">Delete</string>
     <string name="no_app_to_open_link">No app found to open this link</string>
     <string name="share_app_title">Share app</string>
     <string name="share_app_message">Check out ClueGuard:</string>
-
-    <!-- About Screen -->
     <string name="about_title">About</string>
-    <string name="about_dev_name">ahmedmmesmail</string>
     <string name="about_dev_title">App Developer &amp; Software Engineer</string>
     <string name="about_dev_bio">Passionate Android developer who loves building simple, practical, and beautiful apps.</string>
     <string name="about_dev_header">About Developer</string>
@@ -24,8 +39,6 @@
     <string name="about_contact_linkedin">LinkedIn</string>
     <string name="about_made_with">Made with </string>
     <string name="about_in_egypt"> in Egypt</string>
-
-    <!-- ============ Feedback ============ -->
     <string name="feedback_title">Send feedback</string>
     <string name="feedback_type_label">Type</string>
     <string name="feedback_type_bug">Bug</string>
@@ -34,21 +47,41 @@
     <string name="feedback_message_hint">Write your message here…</string>
     <string name="feedback_cancel">Cancel</string>
     <string name="feedback_send">Send</string>
-
-    <!-- ============ Language ============ -->
+    <string name="feedback_subject">[%1$s] %2$s Feedback</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_about">About</string>
     <string name="settings_language">Language</string>
+    <string name="settings_language_desc">Choose your preferred language</string>
     <string name="settings_language_system">System default</string>
-
-    <!-- Our Apps Screen -->
+    <string name="settings_appearance_desc">Customize the app theme</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_desc">Set or change your PIN</string>
+    <string name="settings_biometric">Biometric unlock</string>
+    <string name="settings_biometric_desc">Use your fingerprint or face</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_desc">Create a backup of your vault</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_restore_desc">Restore a vault backup</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_reset_desc">Delete all saved passwords</string>
+    <string name="settings_share">Share ClueGuard</string>
+    <string name="settings_share_desc">Tell others about ClueGuard</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_feedback_desc">Help us improve ClueGuard</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_privacy_desc">Read the privacy policy</string>
     <string name="settings_our_apps">Our Apps</string>
+    <string name="settings_our_apps_desc">Discover other apps from CodeNytra</string>
+    <string name="settings_about_app">About ClueGuard</string>
+    <string name="settings_about_app_desc">App information and version</string>
     <string name="app_motmaan_name">Mutma'in</string>
     <string name="app_motmaan_desc">Your daily companion for worship: prayer times and Adhan, Adhkar, the Holy Quran, and a digital prayer beads counter.</string>
     <string name="app_cinemeteor_name">CineMeteor</string>
     <string name="app_cinemeteor_desc">Discover trending, popular, and top-rated movies with beautiful visuals and smart search.</string>
     <string name="app_detauro_name">DeTauro</string>
     <string name="app_detauro_desc">Stay focused and control your screen time by blocking apps and sites, with full respect for your privacy.</string>
-
-
     <string name="appearance_black_theme">Black theme</string>
     <string name="appearance_black_theme_desc">Pure black background in dark mode</string>
     <string name="appearance_color_custom">Custom</string>
@@ -77,5 +110,116 @@
     <string name="color_soft_red">Soft red</string>
     <string name="color_teal">Teal</string>
     <string name="color_yellow">Yellow</string>
-
+    <string name="language_ar">Arabic</string>
+    <string name="language_en">English</string>
+    <string name="language_es">Spanish</string>
+    <string name="language_fr">French</string>
+    <string name="language_de">German</string>
+    <string name="language_it">Italian</string>
+    <string name="language_ru">Russian</string>
+    <string name="language_pt">Portuguese</string>
+    <string name="language_tr">Turkish</string>
+    <string name="language_zh">Chinese</string>
+    <string name="language_ja">Japanese</string>
+    <string name="language_hi">Hindi</string>
+    <string name="home_subtitle">Your password vault</string>
+    <string name="home_add_password">Add password</string>
+    <string name="home_your_passwords">Your passwords</string>
+    <string name="home_save_failed">Couldn't save the password securely. Please try again.</string>
+    <string name="home_empty_title">No passwords yet</string>
+    <string name="home_empty_desc">Tap + to add your first account.</string>
+    <string name="add_account">Add account</string>
+    <string name="edit_account">Edit account</string>
+    <string name="account_or_platform">Account or platform</string>
+    <string name="platform_hint">e.g. GitHub</string>
+    <string name="username">Username</string>
+    <string name="username_hint">e.g. name@example.com</string>
+    <string name="password">Password</string>
+    <string name="new_password">New password</string>
+    <string name="new_password_hint">Leave empty to keep the current password.</string>
+    <string name="save_changes">Save changes</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="generate_password">Generate password</string>
+    <string name="platform">Platform</string>
+    <string name="not_provided">Not provided</string>
+    <string name="password_gone">This password no longer exists.</string>
+    <string name="go_back">Go back</string>
+    <string name="copy_username">Copy username</string>
+    <string name="copy_password">Copy password</string>
+    <string name="username_copied">Username copied</string>
+    <string name="password_copied">Password copied</string>
+    <string name="copy_failed">Couldn't copy password</string>
+    <string name="encryption_key_missing">Encryption key is missing</string>
+    <string name="key_missing">The encryption key is missing. Use Reset in Settings.</string>
+    <string name="decrypt_failed">Couldn't decrypt this password.</string>
+    <string name="security">Security</string>
+    <string name="analyze_hint">Reveal your password to analyze its strength.</string>
+    <string name="save_changes_failed">Couldn't save the changes. Please try again.</string>
+    <string name="delete_title">Delete password?</string>
+    <string name="delete_message">"%1$s" will be permanently deleted. This can't be undone.</string>
+    <string name="delete_failed">Couldn't delete this password. Please try again.</string>
+    <string name="strength_title">Password strength</string>
+    <string name="strength_suggestions">Suggestions</string>
+    <string name="strength_none">No password</string>
+    <string name="strength_very_weak">Very weak</string>
+    <string name="strength_weak">Weak</string>
+    <string name="strength_fair">Fair</string>
+    <string name="strength_good">Good</string>
+    <string name="strength_strong">Strong</string>
+    <string name="tip_enter">Enter a password to analyze its strength.</string>
+    <string name="tip_length_8">Use at least 8 characters.</string>
+    <string name="tip_length_12">Try using 12 or more characters.</string>
+    <string name="tip_mixed_case">Mix uppercase and lowercase letters.</string>
+    <string name="tip_digits_symbols">Include numbers and special symbols.</string>
+    <string name="tip_repeated">Avoid repeating the same character.</string>
+    <string name="tip_all_good">Your password meets all basic strength checks.</string>
+    <string name="pin_enter">Enter your PIN</string>
+    <string name="pin_current">Enter your current PIN</string>
+    <string name="pin_new">Enter a new PIN</string>
+    <string name="pin_confirm">Confirm the new PIN</string>
+    <string name="pin_incorrect">Incorrect PIN</string>
+    <string name="pin_mismatch">PINs do not match</string>
+    <string name="pin_wait">Too many attempts. Wait %1$d seconds.</string>
+    <string name="pin_turn_off">Turn off app lock</string>
+    <string name="pin_use_biometric">Use biometrics</string>
+    <string name="biometric_reason">Confirm your identity</string>
+    <string name="biometric_use_pin">Use PIN</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_saved">Backup saved. Do not change the .cg extension.</string>
+    <string name="backup_save_failed">Could not save the backup file.</string>
+    <string name="backup_password_title">Backup password</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_warning">If you forget this password, the backup can never be opened.</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="passwords_mismatch">Passwords do not match</string>
+    <string name="backup_encrypting">Encrypting your passwords, please wait...</string>
+    <string name="backup_empty">There are no passwords to back up.</string>
+    <string name="backup_key_error">The device key cannot open your saved passwords.</string>
+    <string name="backup_failed">Backup failed. Please try again.</string>
+    <string name="restore_title">Restore</string>
+    <string name="restore_file_error">Could not read this file.</string>
+    <string name="restore_dialog_title">Restore backup</string>
+    <string name="restore_warning">All passwords currently saved in the app will be deleted and replaced with the backup.</string>
+    <string name="restore_working">Restoring your passwords, please wait...</string>
+    <string name="restore_confirm">Replace and restore</string>
+    <string name="restore_wrong_password">Wrong password, or the file is damaged.</string>
+    <string name="restore_invalid">This is not a valid ClueGuard backup.</string>
+    <string name="restore_version">This backup was made by a different app version.</string>
+    <string name="restore_empty">This backup has no passwords.</string>
+    <string name="restore_failed">Restore failed. Your current passwords were not changed.</string>
+    <string name="reset_title">Reset</string>
+    <string name="reset_confirm_title">Delete everything?</string>
+    <string name="reset_message">All saved passwords will be permanently deleted. This cannot be undone. Make a backup first if you need them.</string>
+    <string name="reset_done">All passwords were deleted.</string>
+    <string name="reset_failed">Reset failed. Please try again.</string>
+    <string name="reset_delete_all">Delete all</string>
+    <plurals name="saved_accounts">
+        <item quantity="one">%1$d saved account</item>
+        <item quantity="other">%1$d saved accounts</item>
+    </plurals>
+    <plurals name="restored_passwords">
+        <item quantity="one">Restored %1$d password.</item>
+        <item quantity="other">Restored %1$d passwords.</item>
+    </plurals>
 </resources>

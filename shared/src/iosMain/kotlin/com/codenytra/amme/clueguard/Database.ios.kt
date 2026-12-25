@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
 package com.codenytra.amme.clueguard
 
 import androidx.room3.Room
@@ -9,27 +11,50 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSNumber
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
+import platform.Foundation.URLByAppendingPathComponent
+import platform.Foundation.numberWithBool
+import platform.Foundation.setResourceValue
 
-// shared/src/iosMain/kotlin/Database.ios.kt
+private const val DB_NAME = "clueguard_room.db"
 
 fun getDatabaseBuilder(): RoomDatabase.Builder<ClueGuardDatabase> {
-    val dbFilePath = documentDirectory() + "/clueguard_room.db"
     return Room.databaseBuilder<ClueGuardDatabase>(
-        name = dbFilePath,
+        name = databaseFolder() + "/" + DB_NAME,
     )
 }
 
-@OptIn(ExperimentalForeignApi::class)
-private fun documentDirectory(): String {
-    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
-        directory = NSApplicationSupportDirectory,
-        inDomain = NSUserDomainMask,
-        appropriateForURL = null,
-        create = true,
-        error = null,
+/**
+ * Application Support/ClueGuard, excluded from iCloud/iTunes backups: the
+ * encryption key never leaves the device, so a copied database is useless.
+ */
+private fun databaseFolder(): String {
+    val manager = NSFileManager.defaultManager
+    val base: NSURL = requireNotNull(
+        manager.URLForDirectory(
+            directory = NSApplicationSupportDirectory,
+            inDomain = NSUserDomainMask,
+            appropriateForURL = null,
+            create = true,
+            error = null,
+        )
     )
-    return requireNotNull(documentDirectory?.path)
+    val folder = requireNotNull(base.URLByAppendingPathComponent("ClueGuard", isDirectory = true))
+    manager.createDirectoryAtURL(folder, withIntermediateDirectories = true, attributes = null, error = null)
+    folder.setResourceValue(NSNumber.numberWithBool(true), forKey = NSURLIsExcludedFromBackupKey, error = null)
+
+    val folderPath = requireNotNull(folder.path)
+    // Move a database created by an earlier development build.
+    val oldPath = requireNotNull(base.path) + "/" + DB_NAME
+    if (manager.fileExistsAtPath(oldPath) && !manager.fileExistsAtPath("$folderPath/$DB_NAME")) {
+        listOf("-wal", "-shm", "").forEach { suffix ->
+            manager.moveItemAtPath(oldPath + suffix, toPath = "$folderPath/$DB_NAME$suffix", error = null)
+        }
+    }
+    return folderPath
 }
 
 fun getDatabase(): ClueGuardDatabase {

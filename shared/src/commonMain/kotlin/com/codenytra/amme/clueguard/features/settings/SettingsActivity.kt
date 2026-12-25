@@ -1,5 +1,9 @@
 package com.codenytra.amme.clueguard.features.settings
 
+import androidx.compose.ui.platform.LocalUriHandler
+import com.codenytra.amme.clueguard.features.locale.rememberLanguageSelector
+import com.codenytra.amme.clueguard.features.locale.LocaleHelper
+import clueguard.shared.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,15 +57,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import clueguard.shared.generated.resources.Res
 import clueguard.shared.generated.resources.share_app_message
 import clueguard.shared.generated.resources.share_app_title
-import com.codenytra.amme.clueguard.features.locale.LocaleViewModel
+import com.codenytra.amme.clueguard.features.pinlock.PinManager
+import com.codenytra.amme.clueguard.features.pinlock.PinSetupDialog
+import com.codenytra.amme.clueguard.features.pinlock.isAppLockSupported
+import com.codenytra.amme.clueguard.features.pinlock.rememberBiometricAuth
 import com.codenytra.amme.clueguard.features.settings.components.BackupFlow
 import com.codenytra.amme.clueguard.features.settings.components.ResetFlow
 import com.codenytra.amme.clueguard.features.settings.components.RestoreFlow
-import com.codenytra.amme.clueguard.getPlatform
 import com.codenytra.amme.clueguard.rememberShareHandler
 import com.codenytra.amme.clueguard.ui.components.FeedbackSheet
 import com.codenytra.amme.clueguard.ui.components.LanguagePickerSheet
@@ -73,6 +78,9 @@ private data class SettingsOption(
     val icon: ImageVector
 )
 
+// TODO: make sure this page is published before releasing the app.
+private const val PRIVACY_POLICY_URL = "https://ahmedmmesmail.github.io/clueguard-privacy-policy/"
+
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -81,16 +89,20 @@ fun SettingsScreen(
     onAppearanceClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var biometricLockEnabled by rememberSaveable { mutableStateOf(false) }
+    var showPinSetup by rememberSaveable { mutableStateOf(false) }
+    val biometric = rememberBiometricAuth {
+        PinManager.updateBiometric(!PinManager.biometricEnabled)
+    }
+
     var showFeedbackSheet by rememberSaveable { mutableStateOf(false) }
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
     var showBackupDialog by rememberSaveable { mutableStateOf(false) }
     var restoreRequested by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
-    val isAndroid = getPlatform().name.contains("Android", ignoreCase = true)
+    val uriHandler = LocalUriHandler.current
 
-    val localeVm: LocaleViewModel = viewModel()
+    val selectLanguage = rememberLanguageSelector()
 
     val share = rememberShareHandler()
     val shareMessage = stringResource(Res.string.share_app_message)
@@ -103,7 +115,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Settings",
+                        text = stringResource(Res.string.settings_title),
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
@@ -111,7 +123,7 @@ fun SettingsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(Res.string.back)
                         )
                     }
                 },
@@ -124,10 +136,10 @@ fun SettingsScreen(
 
         if (showLanguageSheet) {
             LanguagePickerSheet(
-                currentCode = localeVm.currentLocale,
+                currentCode = LocaleHelper.currentCode,
                 onSelect = { lang ->
-                    localeVm.updateLocale(lang.code)
                     showLanguageSheet = false
+                    selectLanguage(lang.code)
                 },
                 onDismiss = { showLanguageSheet = false }
             )
@@ -148,6 +160,7 @@ fun SettingsScreen(
             showDialog = showResetDialog,
             onCloseDialog = { showResetDialog = false }
         )
+        if (showPinSetup) PinSetupDialog(onClose = { showPinSetup = false })
 
         LazyColumn(
             modifier = Modifier
@@ -157,53 +170,58 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // ---------- General ----------
-            item { SettingsSectionTitle("General") }
+            item { SettingsSectionTitle(stringResource(Res.string.settings_general)) }
 
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Language",
-                        description = "Choose your preferred language",
+                        title = stringResource(Res.string.settings_language),
+                        description = stringResource(Res.string.settings_language_desc),
                         icon = Icons.Rounded.Language
                     ),
                     isFirst = true,
                     onClick = { showLanguageSheet = true }
                 )
             }
-            if (isAndroid) {
-                item {
-                    SettingsRow(
-                        option = SettingsOption(
-                            title = "Appearance",
-                            description = "Customize the app theme",
-                            icon = Icons.Rounded.Palette
-                        ),
-                        onClick = { onAppearanceClick() }
-                    )
-                }
-            }
-
             item {
-                SettingsSwitchRow(
+                SettingsRow(
                     option = SettingsOption(
-                        title = "Biometric lock",
-                        description = "Require biometric authentication",
-                        icon = Icons.Rounded.Lock
+                        title = stringResource(Res.string.appearance_title),
+                        description = stringResource(Res.string.settings_appearance_desc),
+                        icon = Icons.Rounded.Palette
                     ),
-                    checked = biometricLockEnabled,
-                    onCheckedChange = { biometricLockEnabled = it },
-                    isLast = true
+                    onClick = { onAppearanceClick() }
                 )
             }
 
+            if (isAppLockSupported) {
+                item {
+                    SettingsRow(
+                        option = SettingsOption(stringResource(Res.string.settings_app_lock), stringResource(Res.string.settings_app_lock_desc), Icons.Rounded.Lock),
+                        isLast = !(PinManager.hasPin && biometric.isAvailable),
+                        onClick = { showPinSetup = true }
+                    )
+                }
+                if (PinManager.hasPin && biometric.isAvailable) {
+                    item {
+                        SettingsSwitchRow(
+                            option = SettingsOption(stringResource(Res.string.settings_biometric), stringResource(Res.string.settings_biometric_desc), Icons.Rounded.Lock),
+                            checked = PinManager.biometricEnabled,
+                            onCheckedChange = { biometric.authenticate() },
+                            isLast = true
+                        )
+                    }
+                }
+            }
+
             // ---------- Data ----------
-            item { SettingsSectionTitle("Data") }
+            item { SettingsSectionTitle(stringResource(Res.string.settings_data)) }
 
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Backup",
-                        description = "Create a backup of your vault",
+                        title = stringResource(Res.string.settings_backup),
+                        description = stringResource(Res.string.settings_backup_desc),
                         icon = Icons.Rounded.Backup
                     ),
                     isFirst = true,
@@ -214,8 +232,8 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Restore",
-                        description = "Restore a vault backup",
+                        title = stringResource(Res.string.settings_restore),
+                        description = stringResource(Res.string.settings_restore_desc),
                         icon = Icons.Rounded.Restore
                     ),
                     onClick = { restoreRequested = true }
@@ -225,8 +243,8 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Reset",
-                        description = "Reset your application settings",
+                        title = stringResource(Res.string.settings_reset),
+                        description = stringResource(Res.string.settings_reset_desc),
                         icon = Icons.Rounded.DeleteForever
                     ),
                     isLast = true,
@@ -237,13 +255,13 @@ fun SettingsScreen(
             }
 
             // ---------- About ----------
-            item { SettingsSectionTitle("About") }
+            item { SettingsSectionTitle(stringResource(Res.string.settings_about)) }
 
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Share ClueGuard",
-                        description = "Tell others about ClueGuard",
+                        title = stringResource(Res.string.settings_share),
+                        description = stringResource(Res.string.settings_share_desc),
                         icon = Icons.Rounded.Share
                     ),
                     isFirst = true,
@@ -259,8 +277,8 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Feedback",
-                        description = "help us improve ClueGuard",
+                        title = stringResource(Res.string.settings_feedback),
+                        description = stringResource(Res.string.settings_feedback_desc),
                         icon = Icons.Rounded.Feedback
                     ),
                     onClick = { showFeedbackSheet = true }
@@ -270,18 +288,18 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Privacy policy",
-                        description = "Read the privacy policy",
+                        title = stringResource(Res.string.settings_privacy),
+                        description = stringResource(Res.string.settings_privacy_desc),
                         icon = Icons.Rounded.Policy
                     ),
-                    onClick = { /* TODO: Open the privacy policy. */ }
+                    onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
                 )
             }
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "Our Apps",
-                        description = "Discover other apps from CodeNytra",
+                        title = stringResource(Res.string.settings_our_apps),
+                        description = stringResource(Res.string.settings_our_apps_desc),
                         icon = Icons.Rounded.Apps
                     ),
                     onClick = { onOurAppsClick() }
@@ -291,8 +309,8 @@ fun SettingsScreen(
             item {
                 SettingsRow(
                     option = SettingsOption(
-                        title = "About ClueGuard",
-                        description = "App information and version",
+                        title = stringResource(Res.string.settings_about_app),
+                        description = stringResource(Res.string.settings_about_app_desc),
                         icon = Icons.Rounded.Info
                     ),
                     isLast = true,

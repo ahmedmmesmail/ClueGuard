@@ -19,6 +19,7 @@ import platform.CoreFoundation.kCFAllocatorDefault
 import platform.CoreFoundation.kCFBooleanTrue
 import platform.Foundation.NSData
 import platform.Foundation.NSNumber
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.numberWithInt
 import platform.Security.SecAccessControlCreateWithFlags
 import platform.Security.SecAccessControlRef
@@ -26,6 +27,7 @@ import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
 import platform.Security.SecKeyCreateRandomKey
 import platform.Security.SecKeyRef
+import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAccessControlPrivateKeyUsage
 import platform.Security.kSecAttrAccessControl
@@ -65,8 +67,11 @@ internal class IosKeyManager {
 
     private val keyTag: NSData = KEY_TAG.encodeToByteArray().toNSData()
 
-    /** Returns the private key, or null if it doesn't exist. */
-    fun getKey(): SecKeyRef? = memScoped {
+    /** Returns the key, or null if it is missing or cannot be read right now. */
+    fun getKey(): SecKeyRef? = (lookUp() as? KeyLookup.Found)?.key
+
+    /** Separates "there is no key" from "the Keychain refused right now". */
+    fun lookUp(): KeyLookup = memScoped {
         withCfRetained(keyTag) { cfTag ->
             withCfDictionary(
                 kSecClass to kSecClassKey,
@@ -78,14 +83,27 @@ internal class IosKeyManager {
                 val status = SecItemCopyMatching(query, result.ptr)
                 val key: SecKeyRef? =
                     if (status == errSecSuccess) result.value?.reinterpret() else null
-                key
+                when {
+                    key != null -> KeyLookup.Found(key)
+                    status == errSecItemNotFound -> KeyLookup.Missing
+                    else -> KeyLookup.Unavailable
+                }
             }
         }
     }
 
-    /** Existing key, or a new one: Secure Enclave first, software key as fallback. */
-    fun getOrCreateKey(): SecKeyRef? =
-        getKey() ?: createKey(inSecureEnclave = true) ?: createKey(inSecureEnclave = false)
+    /** A new key is created only when the Keychain says there is none. */
+    fun getOrCreateKey(): SecKeyRef? = when (val lookup = lookUp()) {
+        is KeyLookup.Found -> lookup.key
+        KeyLookup.Unavailable -> null
+        KeyLookup.Missing ->
+            (if (isSimulator) null else createKey(inSecureEnclave = true))
+                ?: createKey(inSecureEnclave = false)
+    }
+
+    // The Simulator has no Secure Enclave.
+    private val isSimulator: Boolean
+        get() = NSProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != null
 
     private fun createKey(inSecureEnclave: Boolean): SecKeyRef? = memScoped {
         val error = alloc<CFErrorRefVar>()
@@ -134,18 +152,25 @@ internal class IosKeyManager {
         }
     }
 
-    /** Deleting the key makes ALL data encrypted with it unrecoverable. */
-    fun deleteKey() {
-        memScoped {
-            withCfRetained(keyTag) { cfTag ->
-                withCfDictionary(
-                    kSecClass to kSecClassKey,
-                    kSecAttrApplicationTag to cfTag,
-                    kSecAttrKeyType to kSecAttrKeyTypeECSECPrimeRandom,
-                ) { query ->
-                    SecItemDelete(query)
+    fun deleteKey(): SecurityResult<Unit> = memScoped {
+        withCfRetained(keyTag) { cfTag ->
+            withCfDictionary(
+                kSecClass to kSecClassKey,
+                kSecAttrApplicationTag to cfTag,
+                kSecAttrKeyType to kSecAttrKeyTypeECSECPrimeRandom,
+            ) { query ->
+                when (SecItemDelete(query)) {
+                    errSecSuccess -> SecurityResult.Success(Unit)
+                    errSecItemNotFound -> SecurityResult.Error(SecurityError.KEY_NOT_FOUND)
+                    else -> SecurityResult.Error(SecurityError.STORAGE_FAILED)
                 }
             }
         }
     }
+}
+
+internal sealed interface KeyLookup {
+    class Found(val key: SecKeyRef) : KeyLookup
+    data object Missing : KeyLookup
+    data object Unavailable : KeyLookup
 }

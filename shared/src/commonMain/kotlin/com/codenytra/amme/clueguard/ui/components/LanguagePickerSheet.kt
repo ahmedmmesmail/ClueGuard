@@ -1,5 +1,6 @@
 package com.codenytra.amme.clueguard.ui.components
 
+import clueguard.shared.generated.resources.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ fun LanguagePickerSheet(
             ) {
                 LocaleHelper.supportedLanguages.forEach { lang ->
                     val isSelected = lang.code == currentCode
-                    val isDefault = lang.code == LocaleHelper.DEFAULT_LOCALE
+                    
                     Surface(
                         shape = MaterialTheme.shapes.large,
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
@@ -95,7 +96,7 @@ fun LanguagePickerSheet(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (isDefault) stringResource(Res.string.settings_language_system) else lang.nativeName,
+                                    text = stringResource(lang.nativeName),
                                     style = TextStyle(
                                         fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                                         color = if (isSelected) MaterialTheme.colorScheme.primary
@@ -103,7 +104,7 @@ fun LanguagePickerSheet(
                                     )
                                 )
                                 Text(
-                                    text = if (isDefault) stringResource(Res.string.auto) else lang.displayName,
+                                    text = stringResource(lang.name),
                                     style = TextStyle(
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant

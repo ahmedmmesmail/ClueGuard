@@ -1,5 +1,8 @@
 package com.codenytra.amme.clueguard.features.settings.components
 
+import org.jetbrains.compose.resources.StringResource
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,16 +27,15 @@ fun ResetFlow(
     val scope = rememberCoroutineScope()
 
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<StringResource?>(null) }
 
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { if (!busy) onCloseDialog() },
-            title = { Text("Delete everything?") },
+            title = { Text(stringResource(Res.string.reset_confirm_title)) },
             text = {
                 Text(
-                    "All saved passwords will be permanently deleted. " +
-                            "This cannot be undone. Make a backup first if you need them."
+                    stringResource(Res.string.reset_message)
                 )
             },
             confirmButton = {
@@ -43,28 +45,28 @@ fun ResetFlow(
                         busy = true
                         scope.launch {
                             message = when (repository.resetVault()) {
-                                is SecurityResult.Success -> "All passwords were deleted."
-                                is SecurityResult.Error -> "Reset failed. Please try again."
+                                is SecurityResult.Success -> Res.string.reset_done
+                                is SecurityResult.Error -> Res.string.reset_failed
                             }
                             busy = false
                             onCloseDialog()
                         }
                     }
-                ) { Text("Delete all", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(Res.string.reset_delete_all), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(enabled = !busy, onClick = onCloseDialog) { Text("Cancel") }
+                TextButton(enabled = !busy, onClick = onCloseDialog) { Text(stringResource(Res.string.cancel)) }
             }
         )
     }
 
-    message?.let { text ->
+    message?.let { messageRes ->
         AlertDialog(
             onDismissRequest = { message = null },
-            title = { Text("Reset") },
-            text = { Text(text) },
+            title = { Text(stringResource(Res.string.reset_title)) },
+            text = { Text(stringResource(messageRes)) },
             confirmButton = {
-                TextButton(onClick = { message = null }) { Text("OK") }
+                TextButton(onClick = { message = null }) { Text(stringResource(Res.string.ok)) }
             }
         )
     }

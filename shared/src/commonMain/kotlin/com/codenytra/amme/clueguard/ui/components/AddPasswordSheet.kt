@@ -1,5 +1,7 @@
 package com.codenytra.amme.clueguard.ui.components
 
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,7 +78,7 @@ fun AddPasswordSheet(
         ) {
 
             Text(
-                text = "Add account",
+                text = stringResource(Res.string.add_account),
                 style = MaterialTheme.typography.headlineSmall
             )
 
@@ -84,8 +86,8 @@ fun AddPasswordSheet(
                 value = platform,
                 onValueChange = { platform = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Account or platform") },
-                placeholder = { Text("e.g. GitHub") },
+                label = { Text(stringResource(Res.string.account_or_platform)) },
+                placeholder = { Text(stringResource(Res.string.platform_hint)) },
                 singleLine = true
             )
 
@@ -93,8 +95,8 @@ fun AddPasswordSheet(
                 value = username,
                 onValueChange = { username = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Username") },
-                placeholder = { Text("e.g. ahmedmmesmail") },
+                label = { Text(stringResource(Res.string.username)) },
+                placeholder = { Text(stringResource(Res.string.username_hint)) },
                 singleLine = true
             )
 
@@ -107,7 +109,7 @@ fun AddPasswordSheet(
                     value = password,
                     onValueChange = { password = it },
 //                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Password") },
+                    label = { Text(stringResource(Res.string.password)) },
                     singleLine = true,
                     visualTransformation = if (isPasswordVisible) {
                         VisualTransformation.None
@@ -124,7 +126,7 @@ fun AddPasswordSheet(
                                 } else {
                                     Icons.Rounded.Visibility
                                 },
-                                contentDescription = "Toggle password visibility"
+                                contentDescription = if (isPasswordVisible) stringResource(Res.string.hide_password) else stringResource(Res.string.show_password)
                             )
                         }
                     }
@@ -136,7 +138,7 @@ fun AddPasswordSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Autorenew,
-                        contentDescription = "Shuffle password"
+                        contentDescription = stringResource(Res.string.generate_password)
                     )
                 }
             }
@@ -172,7 +174,7 @@ fun AddPasswordSheet(
                     enabled = platform.isNotBlank() && !isSaving
                 ) {
                     Text(
-                        text = if (isSaving) "Saving..." else "Save"
+                        text = if (isSaving) stringResource(Res.string.saving) else stringResource(Res.string.save)
                     )
                 }
 
@@ -180,7 +182,7 @@ fun AddPasswordSheet(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.cancel))
                 }
             }
         }

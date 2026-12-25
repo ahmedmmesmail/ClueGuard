@@ -2,7 +2,6 @@ package com.codenytra.amme.clueguard.security
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
-import platform.CoreFoundation.CFRelease
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -23,10 +22,14 @@ class IosEncryptionManagerTest {
     private val secret = "P@ssw0rd-عربي".encodeToByteArray()
 
     @BeforeTest
-    fun setUp() = keyManager.deleteKey()
+    fun setUp() {
+        keyManager.deleteKey()
+    }
 
     @AfterTest
-    fun tearDown() = keyManager.deleteKey()
+    fun tearDown() {
+        keyManager.deleteKey()
+    }
 
     private suspend fun encryptOk(): ByteArray {
         val result = manager.encrypt(secret, context)
@@ -44,35 +47,6 @@ class IosEncryptionManagerTest {
      * Run the CI with `--info`, then look at the LAST "STEP" line printed
      * before the crash. Delete this test once the crash is fixed.
      */
-    @Test
-    fun diagnostics() = runBlocking {
-        println("STEP 1: deleteKey")
-        keyManager.deleteKey()
-
-        println("STEP 2: getKey (expected: no key)")
-        val existing = keyManager.getKey()
-        println("STEP 2 done: key == null -> ${existing == null}")
-        if (existing != null) CFRelease(existing)
-
-        println("STEP 3: getOrCreateKey (tries Secure Enclave first, then software key)")
-        val created = keyManager.getOrCreateKey()
-        println("STEP 3 done: key == null -> ${created == null}")
-        if (created != null) CFRelease(created)
-
-        println("STEP 4: encrypt")
-        val encrypted = manager.encrypt(secret, context)
-        println("STEP 4 done: $encrypted".take(80))
-
-        if (encrypted is SecurityResult.Success) {
-            println("STEP 5: decrypt")
-            val decrypted = manager.decrypt(encrypted.data, context)
-            val ok = decrypted is SecurityResult.Success && decrypted.data.contentEquals(secret)
-            println("STEP 5 done: round trip ok -> $ok")
-        } else if (encrypted is SecurityResult.Error) {
-            println("STEP 4 error cause: ${encrypted.cause}")
-        }
-    }
-
     @Test
     fun roundTrip() = runBlocking {
         val encrypted = encryptOk()

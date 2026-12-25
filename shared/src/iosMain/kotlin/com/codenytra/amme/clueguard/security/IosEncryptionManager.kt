@@ -57,7 +57,8 @@ internal class IosEncryptionManager(
         // Keychain / Secure Enclave calls are blocking: keep them off the main thread.
         return withContext(Dispatchers.Default) {
             val key = keyMutex.withLock { keyManager.getOrCreateKey() }
-                ?: return@withContext SecurityResult.Error(SecurityError.INVALID_KEY)
+                // Not INVALID_KEY: that would tell the user to wipe a vault that may be fine.
+                ?: return@withContext SecurityResult.Error(SecurityError.ENCRYPTION_FAILED)
 
             try {
                 encryptBlocking(key, plaintext, associatedData)
@@ -80,8 +81,13 @@ internal class IosEncryptionManager(
 
         return withContext(Dispatchers.Default) {
             // 2) Never create a key while decrypting.
-            val key = keyMutex.withLock { keyManager.getKey() }
-                ?: return@withContext SecurityResult.Error(SecurityError.KEY_NOT_FOUND)
+            val key = when (val lookup = keyMutex.withLock { keyManager.lookUp() }) {
+                is KeyLookup.Found -> lookup.key
+                KeyLookup.Missing ->
+                    return@withContext SecurityResult.Error(SecurityError.KEY_NOT_FOUND)
+                KeyLookup.Unavailable ->
+                    return@withContext SecurityResult.Error(SecurityError.DECRYPTION_FAILED)
+            }
 
             try {
                 decryptBlocking(key, encryptedData, associatedData)

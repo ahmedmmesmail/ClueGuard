@@ -1,5 +1,8 @@
 package com.codenytra.amme.clueguard.features.password
 
+import org.jetbrains.compose.resources.StringResource
+import clueguard.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +63,8 @@ fun PasswordScreen(
 
     val repository = LocalPasswordRepository.current
     val scope = rememberCoroutineScope()
+    val usernameLabel = stringResource(Res.string.username)
+    val passwordLabel = stringResource(Res.string.password)
 
     var isLoading by remember { mutableStateOf(true) }
 
@@ -72,7 +77,7 @@ fun PasswordScreen(
     }
 
     var revealError by remember {
-        mutableStateOf<String?>(null)
+        mutableStateOf<StringResource?>(null)
     }
 
     var isRevealing by remember {
@@ -84,7 +89,7 @@ fun PasswordScreen(
     }
 
     var saveError by remember {
-        mutableStateOf<String?>(null)
+        mutableStateOf<StringResource?>(null)
     }
 
     var showEditSheet by remember {
@@ -96,7 +101,7 @@ fun PasswordScreen(
     }
 
     var clipboardMessage by remember {
-        mutableStateOf<String?>(null)
+        mutableStateOf<StringResource?>(null)
     }
 
     // Load summary
@@ -141,10 +146,10 @@ fun PasswordScreen(
                     revealError = when (result.cause) {
                         SecurityError.KEY_NOT_FOUND,
                         SecurityError.INVALID_KEY ->
-                            "The encryption key is missing. Use Reset in Settings."
+                            Res.string.key_missing
 
                         else ->
-                            "Couldn't decrypt this password."
+                            Res.string.decrypt_failed
                     }
                 }
             }
@@ -164,7 +169,7 @@ fun PasswordScreen(
 
                 title = {
                     Text(
-                        text = summary?.platform ?: "Password",
+                        text = summary?.platform ?: passwordLabel,
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1
                     )
@@ -175,7 +180,7 @@ fun PasswordScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(Res.string.back)
                         )
                     }
                 },
@@ -192,7 +197,7 @@ fun PasswordScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Edit,
-                                contentDescription = "Edit account"
+                                contentDescription = stringResource(Res.string.edit_account)
                             )
                         }
 
@@ -203,7 +208,7 @@ fun PasswordScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
-                                contentDescription = "Delete password",
+                                contentDescription = stringResource(Res.string.delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -249,12 +254,12 @@ fun PasswordScreen(
                     ) {
 
                         Text(
-                            text = "This password no longer exists.",
+                            text = stringResource(Res.string.password_gone),
                             style = MaterialTheme.typography.titleMedium
                         )
 
                         TextButton(onClick = onBack) {
-                            Text("Go back")
+                            Text(stringResource(Res.string.go_back))
                         }
                     }
                 }
@@ -278,7 +283,7 @@ fun PasswordScreen(
 
                     // Platform
                     DetailSection(
-                        title = "Platform",
+                        title = stringResource(Res.string.platform),
                         value = currentSummary.platform
                     )
 
@@ -291,7 +296,7 @@ fun PasswordScreen(
                     ) {
 
                         Text(
-                            text = "Username",
+                            text = usernameLabel,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -303,7 +308,7 @@ fun PasswordScreen(
 
                             Text(
                                 text = currentSummary.username.ifBlank {
-                                    "Not provided"
+                                    stringResource(Res.string.not_provided)
                                 },
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyLarge
@@ -314,16 +319,17 @@ fun PasswordScreen(
                                 IconButton(
                                     onClick = {
                                         clipboard.copyText(
-                                            "Username",
-                                            currentSummary.username
+                                            usernameLabel,
+                                            currentSummary.username,
+                                            sensitive = false
                                         )
 
-                                        clipboardMessage = "Username copied"
+                                        clipboardMessage = Res.string.username_copied
                                     }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = "Copy username"
+                                        contentDescription = stringResource(Res.string.copy_username)
                                     )
                                 }
                             }
@@ -339,7 +345,7 @@ fun PasswordScreen(
                     ) {
 
                         Text(
-                            text = "Password",
+                            text = passwordLabel,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -350,7 +356,7 @@ fun PasswordScreen(
                         ) {
 
                             Text(
-                                text = revealError
+                                text = revealError?.let { stringResource(it) }
                                     ?: revealedPassword
                                     ?: "••••••••••••",
 
@@ -389,9 +395,9 @@ fun PasswordScreen(
                                     contentDescription = if (
                                         revealedPassword != null
                                     ) {
-                                        "Hide password"
+                                        stringResource(Res.string.hide_password)
                                     } else {
-                                        "Show password"
+                                        stringResource(Res.string.show_password)
                                     }
                                 )
                             }
@@ -409,12 +415,13 @@ fun PasswordScreen(
                                             is SecurityResult.Success -> {
 
                                                 clipboard.copyText(
-                                                    "Password",
-                                                    result.data
+                                                    passwordLabel,
+                                                    result.data,
+                                                    sensitive = true
                                                 )
 
                                                 clipboardMessage =
-                                                    "Password copied"
+                                                    Res.string.password_copied
                                             }
 
                                             is SecurityResult.Error -> {
@@ -423,10 +430,10 @@ fun PasswordScreen(
                                                     when (result.cause) {
                                                         SecurityError.KEY_NOT_FOUND,
                                                         SecurityError.INVALID_KEY ->
-                                                            "Encryption key is missing"
+                                                            Res.string.encryption_key_missing
 
                                                         else ->
-                                                            "Couldn't copy password"
+                                                            Res.string.copy_failed
                                                     }
                                             }
                                         }
@@ -436,7 +443,7 @@ fun PasswordScreen(
 
                                 Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = "Copy password"
+                                    contentDescription = stringResource(Res.string.copy_password)
                                 )
                             }
                         }
@@ -451,7 +458,7 @@ fun PasswordScreen(
                     ) {
 
                         Text(
-                            text = "Security",
+                            text = stringResource(Res.string.security),
                             style = MaterialTheme.typography.titleMedium
                         )
 
@@ -470,7 +477,7 @@ fun PasswordScreen(
                         } else {
 
                             Text(
-                                text = "Reveal your password to analyze its strength.",
+                                text = stringResource(Res.string.analyze_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -480,7 +487,7 @@ fun PasswordScreen(
                     if (clipboardMessage != null) {
 
                         Text(
-                            text = clipboardMessage.orEmpty(),
+                            text = clipboardMessage?.let { stringResource(it) }.orEmpty(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -499,7 +506,7 @@ fun PasswordScreen(
             initialPlatform = summary!!.platform,
             initialUsername = summary!!.username,
             isSaving = isSaving,
-            error = saveError,
+            error = saveError?.let { stringResource(it) },
 
             onDismiss = {
                 if (!isSaving) {
@@ -536,7 +543,7 @@ fun PasswordScreen(
                         is SecurityResult.Error -> {
 
                             saveError =
-                                "Couldn't save the changes. Please try again."
+                                Res.string.save_changes_failed
                         }
                     }
 
@@ -556,12 +563,12 @@ fun PasswordScreen(
             },
 
             title = {
-                Text("Delete password?")
+                Text(stringResource(Res.string.delete_title))
             },
 
             text = {
                 Text(
-                    "\"${summary?.platform.orEmpty()}\" will be permanently deleted. This can't be undone."
+                    stringResource(Res.string.delete_message, summary?.platform.orEmpty())
                 )
             },
 
@@ -579,15 +586,14 @@ fun PasswordScreen(
                                 is SecurityResult.Success -> onBack()
 
                                 is SecurityResult.Error -> {
-                                    saveError =
-                                        "Couldn't delete this password. Please try again."
+                                    clipboardMessage = Res.string.delete_failed
                                 }
                             }
                         }
                     }
                 ) {
                     Text(
-                        "Delete",
+                        stringResource(Res.string.delete),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -600,7 +606,7 @@ fun PasswordScreen(
                         showDeleteDialog = false
                     }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.cancel))
                 }
             }
         )

@@ -1,79 +1,80 @@
 package com.codenytra.amme.clueguard.features.locale
 
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import clueguard.shared.generated.resources.*
 import com.russhwolf.settings.Settings
+import org.jetbrains.compose.resources.StringResource
 
-
-/*
- * LocaleHelper (KMP):
- *  - بيحفظ اللغة المختارة عن طريق multiplatform-settings (بدل SharedPreferences)
- *  - بيطبّقها عن طريق applyPlatformLocale (expect/actual لكل منصة)
- */
-
-/** كل منصة بتطبّق اللغة بطريقتها (Android: Locale.setDefault، iOS: AppleLanguages). */
+/** Tells the platform which language to load resources in. */
 expect fun applyPlatformLocale(code: String)
 
-object LocaleHelper {
+/** Changes the language and refreshes whatever the platform needs to refresh. */
+@Composable
+expect fun rememberLanguageSelector(): (String) -> Unit
 
+/** Layout direction for the selected language. */
+@Composable
+expect fun localeLayoutDirection(code: String): LayoutDirection
+
+object LocaleHelper {
     private const val KEY_LOCALE = "selected_locale"
     const val DEFAULT_LOCALE = "default"
 
     data class AppLanguage(
         val code: String,
-        val displayName: String,
-        val nativeName: String,
+        val name: StringResource,
+        val nativeName: StringResource,
         val flag: String,
         val isRTL: Boolean = false
     )
 
     val supportedLanguages = listOf(
-        AppLanguage("default", "System Default", "حسب لغة الجهاز", "⚙️"),
-        AppLanguage("ar", "Arabic", "العربية", "🇸🇦", isRTL = true),
-        AppLanguage("en", "English", "English", "🇬🇧"),
-        AppLanguage("es", "Spanish", "Español", "🇪🇸"),
-        AppLanguage("fr", "French", "Français", "🇫🇷"),
-        AppLanguage("de", "German", "Deutsch", "🇩🇪"),
-        AppLanguage("it", "Italian", "Italiano", "🇮🇹"),
-        AppLanguage("ru", "Russian", "Русский", "🇷🇺"),
-        AppLanguage("pt", "Portuguese", "Português", "🇵🇹"),
-        AppLanguage("tr", "Turkish", "Türkçe", "🇹🇷"),
-        AppLanguage("zh", "Chinese", "中文 (简体)", "🇨🇳"),
-        AppLanguage("ja", "Japanese", "日本語", "🇯🇵"),
-        AppLanguage("hi", "Hindi", "हिन्दी", "🇮🇳"),
+        AppLanguage(DEFAULT_LOCALE, Res.string.auto, Res.string.settings_language_system, "⚙️"),
+        AppLanguage("ar", Res.string.language_ar, Res.string.native_ar, "🇸🇦", isRTL = true),
+        AppLanguage("en", Res.string.language_en, Res.string.native_en, "🇬🇧"),
+        AppLanguage("es", Res.string.language_es, Res.string.native_es, "🇪🇸"),
+        AppLanguage("fr", Res.string.language_fr, Res.string.native_fr, "🇫🇷"),
+        AppLanguage("de", Res.string.language_de, Res.string.native_de, "🇩🇪"),
+        AppLanguage("it", Res.string.language_it, Res.string.native_it, "🇮🇹"),
+        AppLanguage("ru", Res.string.language_ru, Res.string.native_ru, "🇷🇺"),
+        AppLanguage("pt", Res.string.language_pt, Res.string.native_pt, "🇵🇹"),
+        AppLanguage("tr", Res.string.language_tr, Res.string.native_tr, "🇹🇷"),
+        AppLanguage("zh", Res.string.language_zh, Res.string.native_zh, "🇨🇳"),
+        AppLanguage("ja", Res.string.language_ja, Res.string.native_ja, "🇯🇵"),
+        AppLanguage("hi", Res.string.language_hi, Res.string.native_hi, "🇮🇳"),
     )
 
     private val settings: Settings by lazy { Settings() }
 
-    fun saveLocale(localeCode: String) {
-        settings.putString(KEY_LOCALE, localeCode)
-    }
+    var currentCode by mutableStateOf(getSavedLocale())
+        private set
 
     fun getSavedLocale(): String = settings.getString(KEY_LOCALE, DEFAULT_LOCALE)
 
-    fun applyLocale(localeCode: String) = applyPlatformLocale(localeCode)
+    fun applySavedLocale() = applyPlatformLocale(getSavedLocale())
 
-    fun applySavedLocale() = applyLocale(getSavedLocale())
+    fun select(code: String) {
+        settings.putString(KEY_LOCALE, code)
+        applyPlatformLocale(code)
+        currentCode = code
+    }
 }
 
-/**
- * لُفّ بيها الـ App كله. لما اللغة تتغيّر بيعيد بناء الشجرة (key) عشان الـ resources تتحمّل
- * باللغة الجديدة، وبيظبط اتجاه الـ Layout (RTL/LTR).
- * ملحوظة: إعادة البناء بتصفّر أي state محلي تحت الـ key (زي الـ navigation) — احتفظ بيه في ViewModel.
- */
+/** Rebuilds the content when the language changes, so every text is reloaded. */
 @Composable
-fun LocalizedContent(localeCode: String, content: @Composable () -> Unit) {
-    val lang = LocaleHelper.supportedLanguages.firstOrNull { it.code == localeCode }
-    val direction = when {
-        lang == null || localeCode == LocaleHelper.DEFAULT_LOCALE -> LocalLayoutDirection.current
-        lang.isRTL -> LayoutDirection.Rtl
-        else -> LayoutDirection.Ltr
-    }
-    key(localeCode) {
-        CompositionLocalProvider(LocalLayoutDirection provides direction) { content() }
+fun LocalizedContent(content: @Composable () -> Unit) {
+    val code = LocaleHelper.currentCode
+
+    key(code) {
+        CompositionLocalProvider(LocalLayoutDirection provides localeLayoutDirection(code)) {
+            content()
+        }
     }
 }

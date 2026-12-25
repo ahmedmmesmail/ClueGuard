@@ -1,5 +1,6 @@
 package com.codenytra.amme.clueguard.navigation
 
+import androidx.navigation3.runtime.NavBackStack
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -73,8 +74,10 @@ private fun scaleBackward(): ContentTransform =
                     scaleOut(tween(350, easing = FastOutSlowInEasing), targetScale = 0.85f))
 
 @Composable
-fun AppNavigation(clipboard: SecureClipboard) {
-    val backStack = rememberNavBackStack(navConfig, Home)
+fun rememberAppBackStack(): NavBackStack<NavKey> = rememberNavBackStack(navConfig, Home)
+
+@Composable
+fun AppNavigation(backStack: NavBackStack<NavKey>, clipboard: SecureClipboard) {
 
     Box(
         modifier = Modifier
@@ -109,7 +112,7 @@ fun AppNavigation(clipboard: SecureClipboard) {
                     OurAppsRoute(onBack = { backStack.removeLastOrNull() })
                 }
                 entry<About> {
-                    AboutScreen(versionName = "1.0.0", onBack = { backStack.removeLastOrNull() })
+                    AboutScreen(versionName = "1.0", onBack = { backStack.removeLastOrNull() })
                 }
                 entry<Appearance> {
                     AppearanceRoute(
