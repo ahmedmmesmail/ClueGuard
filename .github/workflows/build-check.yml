@@ -31,10 +31,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile Kotlin and link iOS framework
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
-      - name: Build iOS app (no signing)
+      - name: Build iOS app for simulator
         run: >
           xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp
           -configuration Debug -sdk iphonesimulator
-          ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+          ARCHS=arm64 build
+      - name: Zip the app
+        run: ditto -c -k --keepParent "$(find iosApp/build -name '*.app' -type d | head -1)" ClueGuard-sim.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClueGuard-simulator
+          path: ClueGuard-sim.zip
       - name: iOS tests
         run: ./gradlew :shared:iosSimulatorArm64Test
