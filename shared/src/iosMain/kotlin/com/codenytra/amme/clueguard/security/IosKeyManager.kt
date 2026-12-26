@@ -10,7 +10,6 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.value
-import platform.CoreFoundation.CFErrorGetCode
 import platform.CoreFoundation.CFErrorRefVar
 import platform.CoreFoundation.CFRelease
 import platform.CoreFoundation.CFStringRef
@@ -87,11 +86,7 @@ internal class IosKeyManager {
                 when {
                     key != null -> KeyLookup.Found(key)
                     status == errSecItemNotFound -> KeyLookup.Missing
-                    else -> {
-                        // TEMPORARY: find out why the Keychain fails in CI tests.
-                        println("CG-KEYCHAIN lookup status=$status")
-                        KeyLookup.Unavailable
-                    }
+                    else -> KeyLookup.Unavailable
                 }
             }
         }
@@ -146,12 +141,7 @@ internal class IosKeyManager {
                         }
 
                         withCfDictionary(*parameters.toTypedArray()) { cfParameters ->
-                            val created = SecKeyCreateRandomKey(cfParameters, error.ptr)
-                            // TEMPORARY: the error code only, never key material.
-                            if (created == null) {
-                                println("CG-KEYCHAIN create code=${CFErrorGetCode(error.value)}")
-                            }
-                            created
+                            SecKeyCreateRandomKey(cfParameters, error.ptr)
                         }
                     }
                 }
